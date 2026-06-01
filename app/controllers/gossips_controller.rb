@@ -1,11 +1,14 @@
 class GossipsController < ApplicationController
 
+  before_action :require_login, only: [:new, :create, :edit, :update, :destroy, :show]
+  before_action :set_gossip, only: [:show, :edit, :update, :destroy]
+  before_action :require_owner, only: [:edit, :update, :destroy]
+
   def index
-    @gossips = Gossip.all
+    @gossips = Gossip.includes(:user, :comments, :likes).all
   end
 
   def show
-    @gossip = Gossip.find(params[:id])
   end
 
   def new
@@ -13,65 +16,49 @@ class GossipsController < ApplicationController
   end
 
   def create
-
-    anonymous_user = User.find_by(first_name: "Mira")
-
     @gossip = Gossip.new(gossip_params)
-    @gossip.user = anonymous_user
+    @gossip.user = current_user
 
     if @gossip.save
-
       flash[:success] = "Le gossip a été créé avec succès !"
-
       redirect_to gossip_path(@gossip)
-
     else
-
       flash.now[:danger] = "Erreur lors de la création du gossip"
-
       render :new, status: :unprocessable_entity
-
     end
-
   end
 
   def edit
-    @gossip = Gossip.find(params[:id])
   end
 
   def update
-
-    @gossip = Gossip.find(params[:id])
-
     if @gossip.update(gossip_params)
-
       flash[:success] = "Le gossip a été modifié avec succès !"
-
       redirect_to gossip_path(@gossip)
-
     else
-
       flash.now[:danger] = "Erreur lors de la modification du gossip"
-
       render :edit, status: :unprocessable_entity
-
     end
-
   end
 
   def destroy
-
-  @gossip = Gossip.find(params[:id])
-
-  @gossip.destroy
-
-  flash[:success] = "Le gossip a été supprimé avec succès !"
-
-  redirect_to root_path
-
-end
+    @gossip.destroy
+    flash[:success] = "Le gossip a été supprimé avec succès !"
+    redirect_to root_path
+  end
 
   private
+
+  def set_gossip
+    @gossip = Gossip.find(params[:id])
+  end
+
+  def require_owner
+    unless @gossip.user == current_user
+      flash[:danger] = "Vous n'êtes pas autorisé à effectuer cette action."
+      redirect_to gossip_path(@gossip)
+    end
+  end
 
   def gossip_params
     params.require(:gossip).permit(:title, :content)

@@ -2,19 +2,14 @@ Comment.destroy_all
 Gossip.destroy_all
 User.destroy_all
 
-anonymous = User.create!(
-  first_name: "Anonymous",
-  last_name: "User",
-  email: "anonymous@bigproject.com",
-  age: 0
-)
-
 user1 = User.create!(
   first_name: "Mira",
   last_name: "Doe",
   description: "Curieuse de nature",
   email: "mira@test.com",
-  age: 22
+  age: 22,
+  password: "password",
+  password_confirmation: "password"
 )
 
 user2 = User.create!(
@@ -22,7 +17,9 @@ user2 = User.create!(
   last_name: "Smith",
   description: "Grand commère",
   email: "karl@test.com",
-  age: 25
+  age: 25,
+  password: "password",
+  password_confirmation: "password"
 )
 
 gossip1 = Gossip.create!(
@@ -42,3 +39,5 @@ Comment.create!(
   user: user1,
   gossip: gossip2
 )
+
+Like.create!(user: user1, gossip: gossip2)

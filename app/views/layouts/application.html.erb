@@ -31,7 +31,7 @@
         </button>
 
         <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
+          <ul class="navbar-nav mx-auto">
             <li class="nav-item">
               <%= link_to root_path, class: "nav-link #{"active" if current_page?(root_path)}" do %>
                 <i class="bi bi-house me-1"></i>Accueil
@@ -47,6 +47,39 @@
                 <i class="bi bi-envelope me-1"></i>Contact
               <% end %>
             </li>
+          </ul>
+
+          <ul class="navbar-nav ms-auto align-items-center">
+            <% if logged_in? %>
+              <li class="nav-item">
+                <%= link_to user_path(current_user), class: "nav-link" do %>
+                  <i class="bi bi-person-circle me-1"></i><%= current_user.first_name %>
+                <% end %>
+              </li>
+              <li class="nav-item ms-2">
+                <%= button_to logout_path, method: :delete, class: "btn btn-outline-light btn-sm" do %>
+                  <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                <% end %>
+              </li>
+            <% else %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                  <i class="bi bi-person me-1"></i>Compte
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <%= link_to new_user_path, class: "dropdown-item" do %>
+                      <i class="bi bi-person-plus me-2"></i>S'inscrire
+                    <% end %>
+                  </li>
+                  <li>
+                    <%= link_to login_path, class: "dropdown-item" do %>
+                      <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                    <% end %>
+                  </li>
+                </ul>
+              </li>
+            <% end %>
           </ul>
         </div>
       </div>

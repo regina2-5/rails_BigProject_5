@@ -17,15 +17,36 @@
 
       <p class="card-text fs-5"><%= @gossip.content %></p>
 
-      <div class="mt-4 d-flex gap-2 flex-wrap">
-        <%= link_to edit_gossip_path(@gossip), class: "btn btn-warning btn-sm" do %>
-          <i class="bi bi-pencil me-1"></i>Modifier
+      <div class="mt-4 d-flex gap-2 flex-wrap align-items-center">
+        <%# Bouton like %>
+        <% if logged_in? %>
+          <% if @gossip.likes.exists?(user: current_user) %>
+            <%= button_to gossip_like_path(@gossip, @gossip.likes.find_by(user: current_user)),
+                method: :delete, class: "btn btn-danger btn-sm" do %>
+              <i class="bi bi-heart-fill me-1"></i><%= @gossip.likes.count %> J'aime
+            <% end %>
+          <% else %>
+            <%= button_to gossip_likes_path(@gossip),
+                method: :post, class: "btn btn-outline-danger btn-sm" do %>
+              <i class="bi bi-heart me-1"></i><%= @gossip.likes.count %> J'aime
+            <% end %>
+          <% end %>
+        <% else %>
+          <span class="text-muted small"><i class="bi bi-heart me-1"></i><%= @gossip.likes.count %> J'aime</span>
         <% end %>
-        <%= button_to gossip_path(@gossip), method: :delete,
-            data: { turbo_confirm: "Êtes-vous sûr de vouloir supprimer ce gossip ?" },
-            class: "btn btn-danger btn-sm" do %>
-          <i class="bi bi-trash me-1"></i>Supprimer
+
+        <%# Boutons owner uniquement %>
+        <% if logged_in? && current_user == @gossip.user %>
+          <%= link_to edit_gossip_path(@gossip), class: "btn btn-warning btn-sm" do %>
+            <i class="bi bi-pencil me-1"></i>Modifier
+          <% end %>
+          <%= button_to gossip_path(@gossip), method: :delete,
+              data: { turbo_confirm: "Êtes-vous sûr de vouloir supprimer ce gossip ?" },
+              class: "btn btn-danger btn-sm" do %>
+            <i class="bi bi-trash me-1"></i>Supprimer
+          <% end %>
         <% end %>
+
         <%= link_to root_path, class: "btn btn-outline-secondary btn-sm" do %>
           <i class="bi bi-arrow-left me-1"></i>Retour
         <% end %>
@@ -50,27 +71,34 @@
             <span class="text-muted small ms-2"><%= comment.created_at.strftime("%d/%m/%Y à %H:%M") %></span>
           </p>
           <p class="mb-2"><%= comment.content %></p>
-          <%= link_to edit_gossip_comment_path(@gossip, comment), class: "btn btn-outline-warning btn-sm" do %>
-            <i class="bi bi-pencil me-1"></i>Modifier
+          <% if logged_in? && current_user == comment.user %>
+            <%= link_to edit_gossip_comment_path(@gossip, comment), class: "btn btn-outline-warning btn-sm" do %>
+              <i class="bi bi-pencil me-1"></i>Modifier
+            <% end %>
           <% end %>
         </div>
       </div>
     <% end %>
   <% end %>
 
-  <div class="card shadow-sm mt-4">
-    <div class="card-body p-4">
-      <h5 class="mb-3"><i class="bi bi-plus-circle me-2"></i>Ajouter un commentaire</h5>
-
-      <%= form_with url: gossip_comments_path(@gossip), scope: :comment, local: true do |form| %>
-        <div class="mb-3">
-          <%= form.label :content, "Votre commentaire", class: "form-label fw-semibold" %>
-          <%= form.text_area :content, class: "form-control", rows: 3, placeholder: "Écrivez votre commentaire..." %>
-        </div>
-        <%= form.submit "Publier", class: "btn btn-success" %>
-      <% end %>
-
+  <% if logged_in? %>
+    <div class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h5 class="mb-3"><i class="bi bi-plus-circle me-2"></i>Ajouter un commentaire</h5>
+        <%= form_with url: gossip_comments_path(@gossip), scope: :comment, local: true do |form| %>
+          <div class="mb-3">
+            <%= form.label :content, "Votre commentaire", class: "form-label fw-semibold" %>
+            <%= form.text_area :content, class: "form-control", rows: 3, placeholder: "Écrivez votre commentaire..." %>
+          </div>
+          <%= form.submit "Publier", class: "btn btn-success" %>
+        <% end %>
+      </div>
     </div>
-  </div>
+  <% else %>
+    <div class="alert alert-info mt-4">
+      <i class="bi bi-info-circle me-2"></i>
+      <%= link_to "Connectez-vous", login_path, class: "fw-semibold" %> pour laisser un commentaire.
+    </div>
+  <% end %>
 
 </div>

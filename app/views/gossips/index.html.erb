@@ -2,8 +2,10 @@
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0"><i class="bi bi-fire me-2 text-danger"></i>Les potins</h1>
-    <%= link_to new_gossip_path, class: "btn btn-success" do %>
-      <i class="bi bi-plus-lg me-1"></i> Nouveau potin
+    <% if logged_in? %>
+      <%= link_to new_gossip_path, class: "btn btn-success" do %>
+        <i class="bi bi-plus-lg me-1"></i> Nouveau potin
+      <% end %>
     <% end %>
   </div>
 
@@ -28,9 +30,30 @@
               <p class="card-text"><%= truncate(gossip.content, length: 100) %></p>
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center bg-transparent">
-              <span class="badge bg-secondary">
-                <i class="bi bi-chat me-1"></i><%= gossip.comments.count %> commentaire(s)
-              </span>
+              <div class="d-flex align-items-center gap-3">
+                <span class="text-muted small">
+                  <i class="bi bi-chat me-1"></i><%= gossip.comments.count %>
+                </span>
+                <span class="d-flex align-items-center gap-1">
+                  <% if logged_in? %>
+                    <% if gossip.likes.exists?(user: current_user) %>
+                      <%= button_to gossip_like_path(gossip, gossip.likes.find_by(user: current_user)),
+                          method: :delete, class: "btn btn-danger btn-sm" do %>
+                        <i class="bi bi-heart-fill me-1"></i><%= gossip.likes.count %>
+                      <% end %>
+                    <% else %>
+                      <%= button_to gossip_likes_path(gossip),
+                          method: :post, class: "btn btn-outline-danger btn-sm" do %>
+                        <i class="bi bi-heart me-1"></i><%= gossip.likes.count %>
+                      <% end %>
+                    <% end %>
+                  <% else %>
+                    <span class="text-muted small">
+                      <i class="bi bi-heart me-1"></i><%= gossip.likes.count %>
+                    </span>
+                  <% end %>
+                </span>
+              </div>
               <%= link_to gossip_path(gossip), class: "btn btn-primary btn-sm" do %>
                 Lire <i class="bi bi-arrow-right ms-1"></i>
               <% end %>
